@@ -15,6 +15,7 @@ CUB = 0.05                 -- latura cubului [m]
 BANDA_DX, BANDA_DY = 0.0, -0.50   -- centrul benzii fata de robot [m]
 COS_Y = 0.45               -- cosurile, in fata robotului pe partea cealalta [m]
 COS_DX = 0.25              -- distanta intre cosuri [m]
+H_PERETE = 0.12            -- inaltimea peretilor cosurilor [m]
 H_SUS = 0.15               -- cat de sus se apropie robotul de cub [m]
 T_MISCARE = 1.5            -- durata unei miscari mari [s]
 CULORI = {
@@ -210,6 +211,11 @@ function sysCall_init()
         local p = {R[1] + (i - 2) * COS_DX, R[2] + COS_Y, 0.03}
         local h = forma(2, {0.16, 0.16, 0.06}, CULORI[nume], true, 'Cos_' .. string.lower(nume))
         seteaza_poz(h, p)
+        for _, d in ipairs({{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) do      -- 4 pereti, ca sa nu alunece cubul
+            local perete = forma(0, {d[1] ~= 0 and 0.01 or 0.19, d[2] ~= 0 and 0.01 or 0.17, H_PERETE},
+                CULORI[nume], true, 'Perete_' .. string.lower(nume))
+            seteaza_poz(perete, {p[1] + d[1] * 0.09, p[2] + d[2] * 0.09, H_PERETE / 2})
+        end
         cosuri[nume] = p
     end
 
